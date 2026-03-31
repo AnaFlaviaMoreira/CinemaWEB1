@@ -116,7 +116,7 @@
       }
       container.innerHTML = `
         <div class="table-responsive">
-          <table class="table table-bordered table-hover align-middle">
+            <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
               <tr>
                 <th>Título</th>
@@ -124,6 +124,7 @@
                 <th>Classificação</th>
                 <th>Duração</th>
                 <th>Estreia</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -134,6 +135,12 @@
                   <td>${filme.classificacao}</td>
                   <td>${filme.duracao} min</td>
                   <td>${formatDate(filme.dataEstreia)}</td>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-sm btn-outline-primary" onclick="editFilme('${filme.id}')">Editar</button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deleteFilme('${filme.id}')">Excluir</button>
+                    </div>
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
@@ -146,12 +153,13 @@
       const message = document.getElementById('filmMessage');
 
       renderFilmes();
+      let editingId = null;
+      const submitButton = form.querySelector('button[type=submit]');
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
 
         const filme = {
-          id: createId(),
           titulo: document.getElementById('titulo').value.trim(),
           genero: document.getElementById('genero').value,
           descricao: document.getElementById('descricao').value.trim(),
@@ -166,15 +174,47 @@
           return;
         }
 
-        cinemaStorage.add('filmes', filme);
-        showMessage(message, 'Filme salvo com sucesso!');
+        if (editingId) {
+          cinemaStorage.update('filmes', editingId, filme);
+          showMessage(message, 'Filme atualizado com sucesso!');
+          editingId = null;
+          submitButton.textContent = 'Salvar Filme';
+        } else {
+          filme.id = createId();
+          cinemaStorage.add('filmes', filme);
+          showMessage(message, 'Filme salvo com sucesso!');
+        }
+
         form.reset();
         renderFilmes();
       });
 
       document.getElementById('clearFilm').addEventListener('click', function () {
         form.reset();
+        editingId = null;
+        submitButton.textContent = 'Salvar Filme';
       });
+
+      window.editFilme = function (id) {
+        const filme = cinemaStorage.findById('filmes', id);
+        if (!filme) return;
+        editingId = id;
+        document.getElementById('titulo').value = filme.titulo || '';
+        document.getElementById('genero').value = filme.genero || '';
+        document.getElementById('descricao').value = filme.descricao || '';
+        document.getElementById('classificacao').value = filme.classificacao || '';
+        document.getElementById('duracao').value = filme.duracao || '';
+        document.getElementById('dataEstreia').value = filme.dataEstreia || '';
+        submitButton.textContent = 'Atualizar Filme';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteFilme = function (id) {
+        if (!confirm('Confirma exclusão deste filme?')) return;
+        cinemaStorage.remove('filmes', id);
+        showMessage(message, 'Filme excluído.');
+        renderFilmes();
+      };
     });
   </script>
 </body>

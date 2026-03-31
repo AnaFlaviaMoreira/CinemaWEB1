@@ -98,6 +98,7 @@
                 <th>Nome</th>
                 <th>Capacidade</th>
                 <th>Tipo</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -106,6 +107,12 @@
                   <td>${sala.nome}</td>
                   <td>${sala.capacidade}</td>
                   <td>${sala.tipo}</td>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-sm btn-outline-primary" onclick="editSala('${sala.id}')">Editar</button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deleteSala('${sala.id}')">Excluir</button>
+                    </div>
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
@@ -118,11 +125,12 @@
       const message = document.getElementById('salaMessage');
 
       renderSalas();
+      let editingId = null;
+      const submitButton = form.querySelector('button[type=submit]');
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         const sala = {
-          id: createId(),
           nome: document.getElementById('nomeSala').value.trim(),
           capacidade: Number(document.getElementById('capacidade').value),
           tipo: document.getElementById('tipoSala').value,
@@ -134,15 +142,44 @@
           return;
         }
 
-        cinemaStorage.add('salas', sala);
-        showMessage(message, 'Sala salva com sucesso!');
+        if (editingId) {
+          cinemaStorage.update('salas', editingId, sala);
+          showMessage(message, 'Sala atualizada com sucesso!');
+          editingId = null;
+          submitButton.textContent = 'Salvar Sala';
+        } else {
+          sala.id = createId();
+          cinemaStorage.add('salas', sala);
+          showMessage(message, 'Sala salva com sucesso!');
+        }
+
         form.reset();
         renderSalas();
       });
 
       document.getElementById('clearSala').addEventListener('click', function () {
         form.reset();
+        editingId = null;
+        submitButton.textContent = 'Salvar Sala';
       });
+
+      window.editSala = function (id) {
+        const sala = cinemaStorage.findById('salas', id);
+        if (!sala) return;
+        editingId = id;
+        document.getElementById('nomeSala').value = sala.nome || '';
+        document.getElementById('capacidade').value = sala.capacidade || '';
+        document.getElementById('tipoSala').value = sala.tipo || '';
+        submitButton.textContent = 'Atualizar Sala';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteSala = function (id) {
+        if (!confirm('Confirma exclusão desta sala?')) return;
+        cinemaStorage.remove('salas', id);
+        showMessage(message, 'Sala excluída.');
+        renderSalas();
+      };
     });
   </script>
 </body>

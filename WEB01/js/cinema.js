@@ -26,6 +26,24 @@ const cinemaStorage = {
     this.save(key, items);
     return items;
   },
+  // Update an item by id inside the array stored at `key`. Returns new array
+  update(key, id, newData) {
+    const items = this.get(key);
+    const idx = items.findIndex(i => i.id === id);
+    if (idx === -1) return items;
+    // keep id and createdAt if present
+    newData.id = items[idx].id;
+    if (!newData.createdAt) newData.createdAt = items[idx].createdAt;
+    items[idx] = Object.assign({}, items[idx], newData);
+    this.save(key, items);
+    return items;
+  },
+  // Remove an item by id from the array stored at `key`. Returns new array
+  remove(key, id) {
+    const items = this.get(key).filter(i => i.id !== id);
+    this.save(key, items);
+    return items;
+  },
   // Find a single item by id inside the array stored at `key` (or undefined)
   findById(key, id) {
     return this.get(key).find(item => item.id === id);

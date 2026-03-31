@@ -117,7 +117,13 @@
                     <p class="mb-1">Sessão: ${formatDateTime(sessao.dataHora)} | Sala: ${sala.nome}</p>
                     <p class="mb-1">Assento: ${ingresso.assento} | Pagamento: ${ingresso.tipoPagamento}</p>
                   </div>
-                  <small class="text-muted">${formatDate(new Date(ingresso.createdAt).toISOString())}</small>
+                  <div class="text-end">
+                    <small class="text-muted d-block">${formatDate(new Date(ingresso.createdAt).toISOString())}</small>
+                    <div class="btn-group mt-2">
+                      <button class="btn btn-sm btn-outline-primary" onclick="editIngresso('${ingresso.id}')">Editar</button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deleteIngresso('${ingresso.id}')">Excluir</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             `;
@@ -156,6 +162,9 @@
 
       renderIngressos();
 
+      let editingId = null;
+      const submitButton = form.querySelector('button[type=submit]');
+
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (sessaoSelect.disabled) {
@@ -164,7 +173,6 @@
         }
 
         const ingresso = {
-          id: createId(),
           sessaoId: sessaoSelect.value,
           nomeCliente: document.getElementById('nomeCliente').value.trim(),
           cpf: document.getElementById('cpfCliente').value.trim(),
@@ -178,15 +186,53 @@
           return;
         }
 
-        cinemaStorage.add('ingressos', ingresso);
-        showMessage(message, 'Venda confirmada com sucesso!');
+        if (editingId) {
+          cinemaStorage.update('ingressos', editingId, ingresso);
+          showMessage(message, 'Venda atualizada com sucesso!');
+          editingId = null;
+          submitButton.textContent = 'Confirmar Venda';
+        } else {
+          ingresso.id = createId();
+          cinemaStorage.add('ingressos', ingresso);
+          showMessage(message, 'Venda confirmada com sucesso!');
+        }
+
         form.reset();
         renderIngressos();
       });
 
       document.getElementById('clearVenda').addEventListener('click', function () {
         form.reset();
+        editingId = null;
+        submitButton.textContent = 'Confirmar Venda';
       });
+
+      window.editIngresso = function (id) {
+        const ingresso = cinemaStorage.findById('ingressos', id);
+        if (!ingresso) return;
+        editingId = id;
+        // rebuild options to ensure labels exist
+        const options = cinemaStorage.get('sessoes').map(sessao => {
+          const filme = cinemaStorage.get('filmes').find(f => f.id === sessao.filmeId) || { titulo: 'Título indisponível' };
+          const sala = cinemaStorage.get('salas').find(s => s.id === sessao.salaId) || { nome: 'Sala indisponível' };
+          return { id: sessao.id, label: `${filme.titulo} | ${sala.nome} | ${formatDateTime(sessao.dataHora)}` };
+        });
+        buildSelect(sessaoSelect, options, item => item.label, 'Selecione uma sessão');
+        sessaoSelect.value = ingresso.sessaoId || '';
+        document.getElementById('nomeCliente').value = ingresso.nomeCliente || '';
+        document.getElementById('cpfCliente').value = ingresso.cpf || '';
+        document.getElementById('assento').value = ingresso.assento || '';
+        document.getElementById('pagamentoTipo').value = ingresso.tipoPagamento || '';
+        submitButton.textContent = 'Atualizar Venda';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteIngresso = function (id) {
+        if (!confirm('Confirma exclusão desta venda?')) return;
+        cinemaStorage.remove('ingressos', id);
+        showMessage(message, 'Venda excluída.');
+        renderIngressos();
+      };
     });
   </script>
 </body>

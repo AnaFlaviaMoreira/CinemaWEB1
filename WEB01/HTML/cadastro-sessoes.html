@@ -120,6 +120,7 @@
                 <th>Preço</th>
                 <th>Idioma</th>
                 <th>Formato</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -134,6 +135,12 @@
                     <td>${formatCurrency(sessao.preco)}</td>
                     <td>${sessao.idioma}</td>
                     <td>${sessao.formato}</td>
+                    <td>
+                      <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editSessao('${sessao.id}')">Editar</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteSessao('${sessao.id}')">Excluir</button>
+                      </div>
+                    </td>
                   </tr>
                 `;
               }).join('')}
@@ -159,11 +166,13 @@
       buildSelect(salaSelect, salas, item => item.nome, 'Selecione uma sala');
       renderSessoes();
 
+      let editingId = null;
+      const submitButton = form.querySelector('button[type=submit]');
+
       form.addEventListener('submit', function (event) {
         event.preventDefault();
 
         const sessao = {
-          id: createId(),
           filmeId: filmeSelect.value,
           salaId: salaSelect.value,
           dataHora: document.getElementById('dataHora').value,
@@ -178,8 +187,17 @@
           return;
         }
 
-        cinemaStorage.add('sessoes', sessao);
-        showMessage(message, 'Sessão salva com sucesso!');
+        if (editingId) {
+          cinemaStorage.update('sessoes', editingId, sessao);
+          showMessage(message, 'Sessão atualizada com sucesso!');
+          editingId = null;
+          submitButton.textContent = 'Salvar Sessão';
+        } else {
+          sessao.id = createId();
+          cinemaStorage.add('sessoes', sessao);
+          showMessage(message, 'Sessão salva com sucesso!');
+        }
+
         form.reset();
         buildSelect(filmeSelect, filmes, item => item.titulo, 'Selecione um filme');
         buildSelect(salaSelect, salas, item => item.nome, 'Selecione uma sala');
@@ -188,7 +206,32 @@
 
       document.getElementById('clearSessao').addEventListener('click', function () {
         form.reset();
+        editingId = null;
+        submitButton.textContent = 'Salvar Sessão';
       });
+
+      window.editSessao = function (id) {
+        const sessao = cinemaStorage.findById('sessoes', id);
+        if (!sessao) return;
+        editingId = id;
+        buildSelect(filmeSelect, filmes, item => item.titulo, 'Selecione um filme');
+        buildSelect(salaSelect, salas, item => item.nome, 'Selecione uma sala');
+        filmeSelect.value = sessao.filmeId || '';
+        salaSelect.value = sessao.salaId || '';
+        document.getElementById('dataHora').value = sessao.dataHora || '';
+        document.getElementById('precoSessao').value = sessao.preco || '';
+        document.getElementById('idiomaSessao').value = sessao.idioma || '';
+        document.getElementById('formatoSessao').value = sessao.formato || '';
+        submitButton.textContent = 'Atualizar Sessão';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.deleteSessao = function (id) {
+        if (!confirm('Confirma exclusão desta sessão?')) return;
+        cinemaStorage.remove('sessoes', id);
+        showMessage(message, 'Sessão excluída.');
+        renderSessoes();
+      };
     });
   </script>
 </body>
