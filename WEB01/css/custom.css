@@ -1,0 +1,21 @@
+/* Custom styles for Projeto Cinema */
+/* Light pink background and small visual tweaks */
+body {
+  background-color: #ffe6f0; /* soft pink */
+  min-height: 100vh;
+}
+
+/* Ensure main content has spacing from fixed navbar on small screens */
+main.container {
+  padding-top: 0.5rem;
+}
+
+/* Slightly translucent card backgrounds for contrast */
+.card {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+
+/* Improve readability of table headers on light pink */
+.table thead th {
+  background-color: rgba(0,0,0,0.03);
+}

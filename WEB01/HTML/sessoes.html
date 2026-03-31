@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sessões Disponíveis</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/custom.css">
+</head>
+
+<body>
+  <!-- Página: Sessões disponíveis - lista de sessões com link para compra -->
+      <nav class="navbar navbar-expand navbar-dark bg-dark fixed-top" data-bs-theme="dark">
+    <div class="container-fluid">
+      <a href="./index.html" class="navbar-brand">Cinema Control</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a href="./index.html" class="nav-link">Início</a></li>
+          <li class="nav-item"><a href="./cadastro-filmes.html" class="nav-link">Filmes</a></li>
+          <li class="nav-item"><a href="./cadastro-salas.html" class="nav-link">Salas</a></li>
+          <li class="nav-item"><a href="./cadastro-sessoes.html" class="nav-link">Sessões</a></li>
+          <li class="nav-item"><a href="./sessoes.html" class="nav-link">Sessões Disponíveis</a></li>
+          <li class="nav-item"><a href="./venda-ingressos.html" class="nav-link">Vender Ingresso</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5 mt-5">
+    <h2>Sessões Disponíveis</h2>
+    <p>Veja as sessões cadastradas e compre ingressos diretamente da sessão desejada.</p>
+
+    <div id="sessoesDisponiveis" class="row gy-4"></div>
+  </main>
+
+  <!-- Scripts: Bootstrap e helpers do aplicativo -->
+  <script src="../js/bootstrap.bundle.min.js"></script>
+  <script src="../js/cinema.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const container = document.getElementById('sessoesDisponiveis');
+      const sessoes = cinemaStorage.get('sessoes');
+      const filmes = cinemaStorage.get('filmes');
+      const salas = cinemaStorage.get('salas');
+
+      if (!sessoes.length) {
+        container.innerHTML = '<div class="col-12"><div class="alert alert-info">Nenhuma sessão cadastrada ainda.</div></div>';
+        return;
+      }
+
+      container.innerHTML = sessoes.map(sessao => {
+        const filme = filmes.find(f => f.id === sessao.filmeId) || { titulo: 'Título não disponível' };
+        const sala = salas.find(s => s.id === sessao.salaId) || { nome: 'Sala não disponível' };
+        return `
+          <div class="col-12 col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h5 class="card-title">${filme.titulo}</h5>
+                <p class="card-text mb-1"><strong>Sala:</strong> ${sala.nome}</p>
+                <p class="card-text mb-1"><strong>Data e Hora:</strong> ${formatDateTime(sessao.dataHora)}</p>
+                <p class="card-text mb-1"><strong>Preço:</strong> ${formatCurrency(sessao.preco)}</p>
+                <p class="card-text mb-1"><strong>Idioma:</strong> ${sessao.idioma}</p>
+                <p class="card-text mb-3"><strong>Formato:</strong> ${sessao.formato}</p>
+                <a href="venda-ingressos.html?sessionId=${sessao.id}" class="btn btn-primary">Comprar Ingresso</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+
+</html>

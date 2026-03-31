@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venda de Ingressos</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/custom.css">
+</head>
+
+<body>
+  <!-- Página: Venda de Ingressos - selecione sessão, quantidade e registre a venda -->
+      <nav class="navbar navbar-expand navbar-dark bg-dark fixed-top" data-bs-theme="dark">
+    <div class="container-fluid">
+      <a href="./index.html" class="navbar-brand">Cinema Control</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a href="./index.html" class="nav-link">Início</a></li>
+          <li class="nav-item"><a href="./cadastro-filmes.html" class="nav-link">Filmes</a></li>
+          <li class="nav-item"><a href="./cadastro-salas.html" class="nav-link">Salas</a></li>
+          <li class="nav-item"><a href="./cadastro-sessoes.html" class="nav-link">Sessões</a></li>
+          <li class="nav-item"><a href="./sessoes.html" class="nav-link">Sessões Disponíveis</a></li>
+          <li class="nav-item"><a href="./venda-ingressos.html" class="nav-link">Vender Ingresso</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5 mt-5">
+    <h2>Venda de Ingressos</h2>
+    <p>Confirme a compra de ingressos para uma sessão já cadastrada.</p>
+
+    <div class="row gy-4">
+      <div class="col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Novo Ingresso</h5>
+            <form id="ingressoForm">
+              <div class="mb-3">
+                <label for="sessaoVenda" class="form-label">Sessão</label>
+                <select id="sessaoVenda" class="form-select" required></select>
+              </div>
+              <div class="mb-3">
+                <label for="nomeCliente" class="form-label">Nome do Cliente</label>
+                <input type="text" id="nomeCliente" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="cpfCliente" class="form-label">CPF</label>
+                <input type="text" id="cpfCliente" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="assento" class="form-label">Assento</label>
+                <input type="text" id="assento" class="form-control" placeholder="A10" required>
+              </div>
+              <div class="mb-3">
+                <label for="pagamentoTipo" class="form-label">Tipo de Pagamento</label>
+                <select id="pagamentoTipo" class="form-select" required>
+                  <option value="" selected disabled>Selecione</option>
+                  <option value="Cartão">Cartão</option>
+                  <option value="Pix">Pix</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                </select>
+              </div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Confirmar Venda</button>
+                <button type="button" id="clearVenda" class="btn btn-outline-secondary">Limpar</button>
+              </div>
+            </form>
+            <div id="vendaMessage" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Últimas vendas</h5>
+            <div id="ingressosLista"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts: Bootstrap e helpers do aplicativo -->
+  <script src="../js/bootstrap.bundle.min.js"></script>
+  <script src="../js/cinema.js"></script>
+  <script>
+    function renderIngressos() {
+      const ingressos = cinemaStorage.get('ingressos');
+      const sessoes = cinemaStorage.get('sessoes');
+      const filmes = cinemaStorage.get('filmes');
+      const salas = cinemaStorage.get('salas');
+      const container = document.getElementById('ingressosLista');
+
+      if (!ingressos.length) {
+        container.innerHTML = '<p class="text-muted">Nenhuma venda registrada ainda.</p>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="list-group">
+          ${ingressos.slice().reverse().map(ingresso => {
+            const sessao = sessoes.find(s => s.id === ingresso.sessaoId) || {};
+            const filme = filmes.find(f => f.id === sessao.filmeId) || { titulo: '—' };
+            const sala = salas.find(s => s.id === sessao.salaId) || { nome: '—' };
+            return `
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="mb-1">${ingresso.nomeCliente} - ${filme.titulo}</h6>
+                    <p class="mb-1">Sessão: ${formatDateTime(sessao.dataHora)} | Sala: ${sala.nome}</p>
+                    <p class="mb-1">Assento: ${ingresso.assento} | Pagamento: ${ingresso.tipoPagamento}</p>
+                  </div>
+                  <small class="text-muted">${formatDate(new Date(ingresso.createdAt).toISOString())}</small>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const sessaoSelect = document.getElementById('sessaoVenda');
+      const form = document.getElementById('ingressoForm');
+      const message = document.getElementById('vendaMessage');
+      const sessoes = cinemaStorage.get('sessoes');
+      const filmes = cinemaStorage.get('filmes');
+      const salas = cinemaStorage.get('salas');
+
+      const options = sessoes.map(sessao => {
+        const filme = filmes.find(f => f.id === sessao.filmeId) || { titulo: 'Título indisponível' };
+        const sala = salas.find(s => s.id === sessao.salaId) || { nome: 'Sala indisponível' };
+        return {
+          id: sessao.id,
+          label: `${filme.titulo} | ${sala.nome} | ${formatDateTime(sessao.dataHora)}`
+        };
+      });
+
+      if (!options.length) {
+        showMessage(message, 'Cadastre uma sessão antes de vender ingressos.', 'warning');
+        sessaoSelect.innerHTML = '<option value="">Nenhuma sessão disponível</option>';
+        sessaoSelect.disabled = true;
+      } else {
+        buildSelect(sessaoSelect, options, item => item.label, 'Selecione uma sessão');
+        const selectedId = getQueryParam('sessionId');
+        if (selectedId) {
+          sessaoSelect.value = selectedId;
+        }
+      }
+
+      renderIngressos();
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (sessaoSelect.disabled) {
+          showMessage(message, 'Não há sessões disponíveis para venda.', 'danger');
+          return;
+        }
+
+        const ingresso = {
+          id: createId(),
+          sessaoId: sessaoSelect.value,
+          nomeCliente: document.getElementById('nomeCliente').value.trim(),
+          cpf: document.getElementById('cpfCliente').value.trim(),
+          assento: document.getElementById('assento').value.trim(),
+          tipoPagamento: document.getElementById('pagamentoTipo').value,
+          createdAt: new Date().toISOString()
+        };
+
+        if (!ingresso.sessaoId || !ingresso.nomeCliente || !ingresso.cpf || !ingresso.assento || !ingresso.tipoPagamento) {
+          showMessage(message, 'Preencha todos os campos para confirmar a venda.', 'danger');
+          return;
+        }
+
+        cinemaStorage.add('ingressos', ingresso);
+        showMessage(message, 'Venda confirmada com sucesso!');
+        form.reset();
+        renderIngressos();
+      });
+
+      document.getElementById('clearVenda').addEventListener('click', function () {
+        form.reset();
+      });
+    });
+  </script>
+</body>
+
+</html>

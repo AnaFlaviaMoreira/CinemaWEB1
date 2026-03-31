@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto Cinema</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/custom.css">
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top" data-bs-theme="dark">
+    <div class="container-fluid">
+      <a href="./index.html" class="navbar-brand">Cinema Control</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a href="./index.html" class="nav-link">Início</a></li>
+          <li class="nav-item"><a href="./cadastro-filmes.html" class="nav-link">Filmes</a></li>
+          <li class="nav-item"><a href="./cadastro-salas.html" class="nav-link">Salas</a></li>
+          <li class="nav-item"><a href="./cadastro-sessoes.html" class="nav-link">Sessões</a></li>
+          <li class="nav-item"><a href="./sessoes.html" class="nav-link">Sessões Disponíveis</a></li>
+          <li class="nav-item"><a href="./venda-ingressos.html" class="nav-link">Vender Ingresso</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5 mt-5">
+    <div class="p-5 mb-5 bg-light rounded-4 shadow-sm">
+      <h1 class="display-5 fw-bold">Projeto Cinema</h1>
+      <p class="fs-5">Sistema de controle de cinema com formulários de cadastro, sessões e venda de ingressos usando HTML, Bootstrap e JavaScript.</p>
+      <a href="./cadastro-filmes.html" class="btn btn-primary btn-lg">Iniciar Cadastro</a>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Filmes</h5>
+            <p class="card-text">Cadastre os filmes que serão exibidos e mantenha todas as informações atualizadas.</p>
+            <a href="./cadastro-filmes.html" class="btn btn-outline-primary">Abrir cadastro</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Salas</h5>
+            <p class="card-text">Adicione as salas do cinema com capacidade e tipo de exibição.</p>
+            <a href="./cadastro-salas.html" class="btn btn-outline-primary">Abrir cadastro</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Sessões</h5>
+            <p class="card-text">Crie sessões com filme, sala, data, idioma e formato.</p>
+            <a href="./cadastro-sessoes.html" class="btn btn-outline-primary">Abrir cadastro</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Ingressos</h5>
+            <p class="card-text">Venda ingressos para sessões já cadastradas e registre cada compra.</p>
+            <a href="./venda-ingressos.html" class="btn btn-outline-primary">Vender ingresso</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Sessões disponíveis</h5>
+            <p class="card-text">Veja todas as sessões ativas e compre ingressos direto da lista.</p>
+            <a href="./sessoes.html" class="btn btn-outline-primary">Ver sessões</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts: Bootstrap and application helpers -->
+  <script src="../js/bootstrap.bundle.min.js"></script>
+  <script src="../js/cinema.js"></script>
+</body>
+
+</html>
